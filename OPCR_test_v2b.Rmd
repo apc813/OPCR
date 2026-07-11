@@ -1,0 +1,53 @@
+---
+title: "OPCRv2"
+author: "Andrew Crisp"
+date: "2026-06-22"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+source(r"{W:/GitHub/morphodirs/scan_matching.R}")
+
+cstr_opcr_path = file.path("W:","GitHub","OPCRv2")
+
+cstr_master_path = file.path(cstr_opcr_path,"TestMaster_20260411.xlsx")
+cstr_master_sheet_name = "Master"
+cstr_master_join_column = "sample_id"
+```
+
+
+
+
+```{r read_master, include=FALSE}
+# =================================================================  read master dataset.
+df_master =  apc_master_get(cstr_master_path,cstr_master_sheet_name,cstr_master_join_column)
+apc_master_clean_chk(df_master, plst_fields = list("Files.OK", "Files.Count","Files.Path","Files.Name"))
+```
+
+
+
+
+```{r scanning, include=FALSE}
+df_files <- apc_opcr_scan(plst_samples = df_master$sample_id,
+                          pstr_suffix = "OPCR",
+                          pstr_extension = "ply",
+                          pstr_fldr_path = file.path(cstr_opcr_path, "TestData"))
+
+
+df_opcr <- df_master |> dplyr::left_join(df_files, by=dplyr::join_by(sample_id))
+
+
+```
+
+
+
+```{r}
+  df_tmp <- df_opcr |> dplyr::filter(Files.OK)
+  for (str_path in df_tmp$Files.Path)   
+  {cat(">",str_path, "<\n")
+   cat(readLines(str_path), sep = "\n")
+   cat(strrep("=",50),"\n")
+   }
+
+```
+
